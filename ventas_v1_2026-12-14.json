@@ -90,5 +90,23 @@
         "precioUnit": 8900
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797274965815",
+    "fecha": "2026-12-14",
+    "hora": "04:02 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Vendedor 1",
+    "clienteNombre": "Fernando",
+    "clienteTipo": "Minorista",
+    "medioPago": "Mercado Pago",
+    "total": 19800,
+    "items": [
+      {
+        "nombre": "Bolsa de Arranque 20 x 30",
+        "cant": 2,
+        "precioUnit": 9900
+      }
+    ]
   }
 ]
