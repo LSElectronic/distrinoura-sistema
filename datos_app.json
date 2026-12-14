@@ -1,0 +1,50 @@
+{
+  "actualizado": "2026-12-14T18:21:23.202Z",
+  "negocio": "DistriNoura",
+  "vendedores": [
+    {
+      "id": "v1",
+      "nombre": "Leonardo",
+      "pin": "1111"
+    },
+    {
+      "id": "v2",
+      "nombre": "Vendedor 2",
+      "pin": "2222"
+    },
+    {
+      "id": "v3",
+      "nombre": "Vendedor 3",
+      "pin": "3333"
+    },
+    {
+      "id": "v4",
+      "nombre": "Vendedor 4",
+      "pin": "4444"
+    },
+    {
+      "id": "v5",
+      "nombre": "Vendedor 5",
+      "pin": "5555"
+    }
+  ],
+  "clientes": [],
+  "productos": [
+    {
+      "nombre": "bolsas 30 x 40",
+      "categoria": "Bolsas de Arranque",
+      "stock": 50,
+      "vMin": 7500,
+      "vMay1": 6800,
+      "vMay2": 6300
+    },
+    {
+      "nombre": "Bolsa Camiseta 30 x 40",
+      "categoria": "Bolsas Camiseta",
+      "stock": 100,
+      "vMin": 9900,
+      "vMay1": 8900,
+      "vMay2": 8300
+    }
+  ]
+}
