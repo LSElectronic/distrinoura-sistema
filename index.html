@@ -47,10 +47,13 @@
                 const imgTag = p.foto ? '<img src="' + p.foto + '">' : '<span style="color:#64748b">Sin imagen</span>';
                 const card = document.createElement('div'); card.className = 'card';
                 card.innerHTML = '<div class="img-wrap">' + imgTag + '</div><div class="card-body"><div class="cat-tag">' + p.categoria + '</div><div class="title">' + p.nombre + '</div><div class="desc">' + p.descripcion + '</div><div class="price">' + precioTxt + '</div><button class="btn-wsp">💬 Pedir por WhatsApp</button></div>';
-                card.querySelector('.btn-wsp').onclick = () => {
+                                card.querySelector('.btn-wsp').onclick = function() {
                     const msg = encodeURIComponent("Hola! Quiero consultar por: " + p.nombre + " (" + precioTxt + ")");
-                    window.open(TEL_WSP ? "https://wa.me/" + TEL_WSP + "?text=" + msg : "https://wa.me" + msg, "_blank");
+                    const base = "https:" + "//" + "api." + "whatsapp" + ".com/send";
+                    const destino = TEL_WSP ? base + "?phone=" + TEL_WSP + "&text=" + msg : base + "?text=" + msg;
+                    window.open(destino, "_blank");
                 };
+
                 grid.appendChild(card);
             });
         }
