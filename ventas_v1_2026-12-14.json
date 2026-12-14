@@ -44,5 +44,28 @@
         "precioUnit": 9900
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797273818817",
+    "fecha": "2026-12-14",
+    "hora": "03:43 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Leonardo",
+    "clienteNombre": "Fernando",
+    "clienteTipo": "Mayorista 1",
+    "medioPago": "Cuenta Corriente",
+    "total": 49200,
+    "items": [
+      {
+        "nombre": "bolsas 30 x 40",
+        "cant": 2,
+        "precioUnit": 6800
+      },
+      {
+        "nombre": "Bolsa Camiseta 30 x 40",
+        "cant": 4,
+        "precioUnit": 8900
+      }
+    ]
   }
 ]
