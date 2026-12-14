@@ -1,0 +1,25 @@
+[
+  {
+    "idRemito": "V1-1797273692939",
+    "fecha": "2026-12-14",
+    "hora": "03:41 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Leonardo",
+    "clienteNombre": "Raul",
+    "clienteTipo": "Minorista",
+    "medioPago": "Efectivo",
+    "total": 42300,
+    "items": [
+      {
+        "nombre": "bolsas 30 x 40",
+        "cant": 3,
+        "precioUnit": 7500
+      },
+      {
+        "nombre": "Bolsa Camiseta 30 x 40",
+        "cant": 2,
+        "precioUnit": 9900
+      }
+    ]
+  }
+]
