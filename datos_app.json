@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-15T17:31:20.435Z",
+  "actualizado": "2026-12-15T18:42:57.339Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
@@ -26,6 +26,31 @@
       "id": "v5",
       "nombre": "Vendedor 5",
       "pin": "5555"
+    },
+    {
+      "id": "v6",
+      "nombre": "Vendedor 6",
+      "pin": "6666"
+    },
+    {
+      "id": "v7",
+      "nombre": "Vendedor 7",
+      "pin": "7777"
+    },
+    {
+      "id": "v8",
+      "nombre": "Vendedor 8",
+      "pin": "8888"
+    },
+    {
+      "id": "v9",
+      "nombre": "Vendedor 9",
+      "pin": "9999"
+    },
+    {
+      "id": "v10",
+      "nombre": "Vendedor 10",
+      "pin": "0000"
     }
   ],
   "clientes": [
@@ -84,7 +109,7 @@
       "categoria": "Productos de Limpieza",
       "stock": 15,
       "vMin": 7500,
-      "vMay1": 6800,
+      "vMay1": 6900,
       "vMay2": 6300
     },
     {
