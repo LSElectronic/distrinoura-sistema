@@ -213,5 +213,28 @@
         "precioUnit": 8900
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797297223879",
+    "fecha": "2026-12-14",
+    "hora": "10:13 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Vendedor 1",
+    "clienteNombre": "Laura Garcia",
+    "clienteTipo": "Minorista",
+    "medioPago": "Efectivo",
+    "total": 17400,
+    "items": [
+      {
+        "nombre": "Bolsa camiseta 30 x 40",
+        "cant": 1,
+        "precioUnit": 7500
+      },
+      {
+        "nombre": "Bolsa de Arranque 20 x 30",
+        "cant": 1,
+        "precioUnit": 9900
+      }
+    ]
   }
 ]
