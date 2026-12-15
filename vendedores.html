@@ -288,12 +288,60 @@
             renderCarritoRemito();
         }
 
-        function nuevoClienteRapido() {
-            let nom = prompt("Nombre del Cliente / Comercio nuevo:");
-            if (!nom || !nom.trim()) return;
-            let tipoNum = prompt("Tipo de lista:\n1 = Minorista\n2 = Mayorista 1\n3 = Mayorista 2", "1");
-            let tipo = tipoNum === "3" ? "Mayorista 2" : (tipoNum === "2" ? "Mayorista 1" : "Minorista");
-            datosSistema.clientes.push({ id: "CLI-APP-" + Date.now(), nombre: nom.trim(), tipo: tipo, tel: "", dir: "", saldo: 0 });
+                function nuevoClienteRapido() {
+            let viejo = document.getElementById('modal-nuevo-cli-app');
+            if (viejo) viejo.remove();
+
+            let modal = document.createElement('div');
+            modal.id = 'modal-nuevo-cli-app';
+            modal.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;";
+            modal.innerHTML = `
+                <div style="background:#1e293b; border:1px solid #475569; border-radius:12px; max-width:400px; width:100%; padding:18px; color:#f8fafc; box-shadow:0 15px 30px rgba(0,0,0,0.6);">
+                    <h3 style="margin:0 0 12px 0; color:#38bdf8; font-size:17px;">➕ Nuevo Cliente / Comercio</h3>
+                    
+                    <label style="font-size:12px; color:#cbd5e1;">Nombre / Comercio (*):</label>
+                    <input type="text" id="nc-app-nom" placeholder="Ej: Kiosco El Sol" style="width:100%; margin:4px 0 10px 0;">
+                    
+                    <label style="font-size:12px; color:#cbd5e1;">Teléfono / WhatsApp:</label>
+                    <input type="tel" id="nc-app-tel" placeholder="Ej: 1122334455" style="width:100%; margin:4px 0 10px 0;">
+                    
+                    <label style="font-size:12px; color:#cbd5e1;">Dirección / Localidad:</label>
+                    <input type="text" id="nc-app-dir" placeholder="Ej: Av. San Martín 1234" style="width:100%; margin:4px 0 10px 0;">
+                    
+                    <label style="font-size:12px; color:#cbd5e1;">Lista de Precios:</label>
+                    <select id="nc-app-tipo" style="width:100%; margin:4px 0 16px 0;">
+                        <option value="Minorista">Minorista</option>
+                        <option value="Mayorista 1">Mayorista 1</option>
+                        <option value="Mayorista 2">Mayorista 2</option>
+                    </select>
+
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" onclick="document.getElementById('modal-nuevo-cli-app').remove()" style="flex:1; background:#475569; color:#fff; padding:10px; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Cancelar</button>
+                        <button type="button" onclick="guardarClienteRapidoApp()" class="btn-green" style="flex:1; padding:10px; margin:0;">Guardar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            setTimeout(() => document.getElementById('nc-app-nom')?.focus(), 50);
+        }
+
+        function guardarClienteRapidoApp() {
+            let nom = (document.getElementById('nc-app-nom')?.value || "").trim();
+            if (!nom) { alert("Ingresá el nombre del cliente o comercio."); return; }
+            let tel = (document.getElementById('nc-app-tel')?.value || "").trim();
+            let dir = (document.getElementById('nc-app-dir')?.value || "").trim();
+            let tipo = document.getElementById('nc-app-tipo')?.value || "Minorista";
+
+            datosSistema.clientes.push({
+                id: "CLI-APP-" + Date.now(),
+                nombre: nom,
+                tipo: tipo,
+                tel: tel,
+                dir: dir,
+                saldo: 0
+            });
+
+            document.getElementById('modal-nuevo-cli-app')?.remove();
             cargarSelectClientes();
             document.getElementById('rem-cliente').value = String(datosSistema.clientes.length - 1);
             alCambiarCliente();
@@ -449,6 +497,8 @@
                 vendedorNombre: vendedorActual.nombre,
                 clienteNombre: cli.nombre,
                 clienteTipo: cli.tipo,
+                clienteTel: cli.tel || "",
+                clienteDir: cli.dir || "",
                 medioPago: medio,
                 total: total,
                 items: JSON.parse(JSON.stringify(carritoRemito))
