@@ -77,6 +77,7 @@
         <div id="sec-remito" class="sec-app">
             <div class="card">
                 <h3>1. Seleccionar Cliente</h3>
+		<input type="text" id="buscar-cli-rem" placeholder="🔍 Buscar cliente por nombre o dirección..." oninput="cargarSelectClientes()">
                 <select id="rem-cliente" onchange="alCambiarCliente()"></select>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                     <span id="rem-badge-tipo" class="badge b-min">Lista: Minorista</span>
@@ -256,14 +257,42 @@
             } catch (e) { remitosDelDia = []; }
         }
 
-        function cargarSelectClientes() {
+                function cargarSelectClientes() {
             let sel = document.getElementById('rem-cliente');
+            let valorPrevio = sel.value;
+            let filtro = (document.getElementById('buscar-cli-rem')?.value || "").toLowerCase().trim();
             let lista = datosSistema.clientes || [];
-            let opts = `<option value="CONSUMIDOR_FINAL">Consumidor Final (Minorista)</option>` +
-                lista.map((c, idx) => `<option value="${idx}">${c.nombre} [${c.tipo}]</option>`).join('');
+
+            let filtradosOrdenados = lista
+                .map((c, idx) => ({ c, idx }))
+                .filter(item => !filtro || (item.c.nombre + " " + (item.c.dir || "")).toLowerCase().includes(filtro))
+                .sort((a, b) => a.c.nombre.localeCompare(b.c.nombre, 'es', { sensitivity: 'base' }));
+
+            let opts = "";
+            if (!filtro || "consumidor final".includes(filtro)) {
+                opts += `<option value="CONSUMIDOR_FINAL">Consumidor Final (Minorista)</option>`;
+            }
+
+            opts += filtradosOrdenados.map(item => {
+                let dirTxt = item.c.dir ? ` - ${item.c.dir}` : "";
+                return `<option value="${item.idx}">${item.c.nombre} [${item.c.tipo}]${dirTxt}</option>`;
+            }).join('');
+
+            if (!opts) {
+                opts = `<option value="CONSUMIDOR_FINAL">Sin coincidencias (Consumidor Final)</option>`;
+            }
+
             sel.innerHTML = opts;
+
+            if (filtro && filtradosOrdenados.length > 0) {
+                sel.value = String(filtradosOrdenados[0].idx);
+            } else if (valorPrevio && Array.from(sel.options).some(o => o.value === valorPrevio)) {
+                sel.value = valorPrevio;
+            }
+
             alCambiarCliente();
         }
+
 
         function obtenerClienteSeleccionado() {
             let val = document.getElementById('rem-cliente').value;
@@ -325,7 +354,7 @@
             setTimeout(() => document.getElementById('nc-app-nom')?.focus(), 50);
         }
 
-        function guardarClienteRapidoApp() {
+               function guardarClienteRapidoApp() {
             let nom = (document.getElementById('nc-app-nom')?.value || "").trim();
             if (!nom) { alert("Ingresá el nombre del cliente o comercio."); return; }
             let tel = (document.getElementById('nc-app-tel')?.value || "").trim();
@@ -342,10 +371,12 @@
             });
 
             document.getElementById('modal-nuevo-cli-app')?.remove();
+            if (document.getElementById('buscar-cli-rem')) document.getElementById('buscar-cli-rem').value = "";
             cargarSelectClientes();
             document.getElementById('rem-cliente').value = String(datosSistema.clientes.length - 1);
             alCambiarCliente();
         }
+
 
         function obtenerPrecioSegunTipo(prod, tipoCliente) {
             if (tipoCliente === "Mayorista 2") return Number(prod.vMay2) || Number(prod.vMin);
