@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-15T02:36:33.692Z",
+  "actualizado": "2026-12-15T17:31:20.435Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
@@ -68,13 +68,21 @@
       "tel": "",
       "dir": "",
       "saldo": 0
+    },
+    {
+      "id": "CLI-179730337119591",
+      "nombre": "Pepe",
+      "tipo": "Minorista",
+      "tel": "11223377",
+      "dir": "Pilar 678",
+      "saldo": 0
     }
   ],
   "productos": [
     {
       "nombre": "Bolsa camiseta 30 x 40",
       "categoria": "Productos de Limpieza",
-      "stock": 16,
+      "stock": 15,
       "vMin": 7500,
       "vMay1": 6800,
       "vMay2": 6300
@@ -82,10 +90,18 @@
     {
       "nombre": "Bolsa de Arranque 20 x 30",
       "categoria": "Productos de Limpieza",
-      "stock": 79,
+      "stock": 76,
       "vMin": 9900,
       "vMay1": 8900,
       "vMay2": 8300
+    },
+    {
+      "nombre": "Bolsa Camiseta 40 x 50",
+      "categoria": "Bolsas Camiseta",
+      "stock": 100,
+      "vMin": 7500,
+      "vMay1": 6800,
+      "vMay2": 6300
     }
   ]
 }
