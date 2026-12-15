@@ -23,5 +23,35 @@
         "precioUnit": 8900
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797356185945",
+    "fecha": "2026-12-15",
+    "hora": "02:36 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Vendedor 1",
+    "clienteNombre": "Pepe",
+    "clienteTipo": "Minorista",
+    "clienteTel": "11223377",
+    "clienteDir": "Pilar 678",
+    "medioPago": "Mercado Pago",
+    "total": 32400,
+    "items": [
+      {
+        "nombre": "Bolsa Camiseta 40 x 50",
+        "cant": 2,
+        "precioUnit": 7500
+      },
+      {
+        "nombre": "Bolsa camiseta 30 x 40",
+        "cant": 1,
+        "precioUnit": 7500
+      },
+      {
+        "nombre": "Bolsa de Arranque 20 x 30",
+        "cant": 1,
+        "precioUnit": 9900
+      }
+    ]
   }
 ]
