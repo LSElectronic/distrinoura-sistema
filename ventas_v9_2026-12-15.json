@@ -1,0 +1,32 @@
+[
+  {
+    "idRemito": "V9-1797360265446",
+    "fecha": "2026-12-15",
+    "hora": "03:44 p. m.",
+    "vendedorId": "v9",
+    "vendedorNombre": "Vendedor 9",
+    "clienteNombre": "Consumidor Final",
+    "clienteTipo": "Minorista",
+    "clienteTel": "",
+    "clienteDir": "",
+    "medioPago": "Efectivo",
+    "total": 84600,
+    "items": [
+      {
+        "nombre": "Bolsa camiseta 30 x 40",
+        "cant": 4,
+        "precioUnit": 7500
+      },
+      {
+        "nombre": "Bolsa de Arranque 20 x 30",
+        "cant": 4,
+        "precioUnit": 9900
+      },
+      {
+        "nombre": "Bolsa Camiseta 40 x 50",
+        "cant": 2,
+        "precioUnit": 7500
+      }
+    ]
+  }
+]
