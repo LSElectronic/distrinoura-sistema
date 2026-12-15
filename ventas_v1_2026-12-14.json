@@ -1,0 +1,27 @@
+[
+  {
+    "idRemito": "V1-1797303334292",
+    "fecha": "2026-12-14",
+    "hora": "11:55 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Vendedor 1",
+    "clienteNombre": "Pepe",
+    "clienteTipo": "Minorista",
+    "clienteTel": "11223377",
+    "clienteDir": "Pilar 678",
+    "medioPago": "Efectivo",
+    "total": 37200,
+    "items": [
+      {
+        "nombre": "Bolsa camiseta 30 x 40",
+        "cant": 1,
+        "precioUnit": 7500
+      },
+      {
+        "nombre": "Bolsa de Arranque 20 x 30",
+        "cant": 3,
+        "precioUnit": 9900
+      }
+    ]
+  }
+]
