@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>App Vendedores - Remitos y Stock</title>
+    <!-- =========================================================
+         BLOQUE 1: ESTILOS CSS (DISEÑO MÓVIL)
+         ========================================================= -->
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; padding-bottom: 90px; }
+        header { background: #1e293b; padding: 14px; border-radius: 10px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        header h1 { font-size: 18px; color: #38bdf8; margin: 0; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+        .card h3 { margin: 0 0 10px 0; color: #38bdf8; font-size: 16px; }
+        input, select { width: 100%; background: #0f172a; color: #fff; border: 1px solid #334155; padding: 11px; border-radius: 8px; font-size: 15px; margin-bottom: 10px; }
+        button { background: #38bdf8; color: #0f172a; border: none; padding: 12px; font-weight: bold; border-radius: 8px; font-size: 15px; width: 100%; cursor: pointer; }
+        button:active { opacity: 0.85; }
+        .btn-green { background: #22c55e; color: #0f172a; }
+        .btn-purple { background: #a855f7; color: #fff; }
+        .btn-red { background: #ef4444; color: #fff; padding: 6px 10px; width: auto; font-size: 13px; }
+        .btn-sm { padding: 7px 12px; font-size: 13px; width: auto; }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+        .b-min { background: #0284c7; color: #fff; }
+        .b-may1 { background: #8b5cf6; color: #fff; }
+        .b-may2 { background: #22c55e; color: #0f172a; }
+        .prod-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .prod-info { flex: 1; }
+        .prod-nom { font-weight: bold; font-size: 14px; margin-bottom: 3px; }
+        .prod-sub { font-size: 12px; color: #94a3b8; }
+        .prod-precio { font-size: 16px; font-weight: 800; color: #4ade80; }
+        .remito-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding: 8px 0; font-size: 14px; }
+        .total-box { background: #0f172a; border: 1px solid #22c55e; border-radius: 8px; padding: 12px; text-align: right; margin: 12px 0; }
+        .total-box span { font-size: 22px; font-weight: 800; color: #4ade80; }
+        .nav-bottom { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; padding: 8px; gap: 8px; z-index: 100; }
+        .nav-bottom button { flex: 1; padding: 10px 5px; font-size: 13px; background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
+        .nav-bottom button.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1 id="app-titulo">🚚 App Vendedores</h1>
+            <small id="app-vendedor-activo" style="color:#94a3b8;">Sin sesión iniciada</small>
+        </div>
+        <button class="btn-sm" onclick="cerrarSesion()" id="btn-salir" style="display:none; background:#334155; color:#fff;">Salir</button>
+    </header>
+
+    <!-- =========================================================
+         BLOQUE 2: PANTALLA DE CONEXIÓN GITHUB Y LOGIN VENDEDOR
+         ========================================================= -->
+    <div id="pantalla-login">
+        <div class="card">
+            <h3>1. Conexión con el Sistema (Una sola vez)</h3>
+            <p style="font-size:12px; color:#94a3b8; margin-top:0;">Ingresá los datos del repositorio para descargar precios y subir remitos.</p>
+            <input type="text" id="gh-user" placeholder="Usuario de GitHub">
+            <input type="text" id="gh-repo" placeholder="Nombre del Repositorio (ej: catalogo)">
+            <input type="password" id="gh-token" placeholder="Token de GitHub (ghp_...)">
+            <button type="button" onclick="cargarDatosDesdeGitHub()" id="btn-conectar" class="btn-purple">🔄 Conectar y Descargar Catálogo</button>
+            <div id="login-status" style="font-size:13px; margin-top:8px; color:#4ade80;"></div>
+        </div>
+
+        <div class="card" id="card-seleccion-vendedor" style="display:none;">
+            <h3>2. Ingreso de Vendedor</h3>
+            <select id="sel-vendedor"></select>
+            <input type="password" id="pin-vendedor" inputmode="numeric" placeholder="Ingresá tu PIN">
+            <button type="button" onclick="iniciarSesionVendedor()" class="btn-green">Entrar a Trabajar</button>
+        </div>
+    </div>
+    <!-- =========================================================
+         BLOQUE 3: PANTALLA PRINCIPAL DE TRABAJO (REMITO Y CATÁLOGO)
+         ========================================================= -->
+    <div id="pantalla-app" style="display:none;">
+        <!-- SECCIÓN ARMAR REMITO -->
+        <div id="sec-remito" class="sec-app">
+            <div class="card">
+                <h3>1. Seleccionar Cliente</h3>
+                <select id="rem-cliente" onchange="alCambiarCliente()"></select>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span id="rem-badge-tipo" class="badge b-min">Lista: Minorista</span>
+                    <button type="button" class="btn-sm" onclick="nuevoClienteRapido()" style="background:#334155; color:#38bdf8;">+ Cliente Nuevo</button>
+                </div>
+                <div id="rem-deuda-info" style="font-size:12px; color:#f87171;"></div>
+            </div>
+
+            <div class="card">
+                <h3>2. Agregar Productos al Remito</h3>
+                <input type="text" id="buscar-prod-rem" placeholder="🔍 Buscar producto..." oninput="renderListaProductosRemito()">
+                <div id="lista-prods-disponibles" style="max-height:260px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="card">
+                <h3>3. Detalle del Remito y Cobro</h3>
+                <div id="remito-items-lista"><p style="color:#94a3b8; font-size:13px;">Todavía no agregaste productos.</p></div>
+                <div class="total-box">
+                    <div style="font-size:12px; color:#94a3b8;">TOTAL A COBRAR</div>
+                    <span id="remito-total">$ 0</span>
+                </div>
+
+                <label style="font-size:13px; font-weight:bold; color:#38bdf8;">💳 Condición / Medio de Pago:</label>
+                <select id="rem-medio-pago">
+                    <option value="Efectivo">💵 Efectivo</option>
+                    <option value="Transferencia">🏦 Transferencia</option>
+                    <option value="Mercado Pago">📱 Mercado Pago</option>
+                    <option value="Cuenta Corriente">📒 No pagó (Va a Cuenta Corriente)</option>
+                </select>
+
+                <button type="button" onclick="confirmarYSubirRemito()" id="btn-confirmar-remito" class="btn-green" style="font-size:16px; padding:14px;">✅ Confirmar Remito y Guardar</button>
+                <div id="remito-status" style="font-size:13px; margin-top:8px;"></div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN CONSULTA DE PRECIOS -->
+        <div id="sec-precios" class="sec-app" style="display:none;">
+            <div class="card">
+                <h3>📋 Consulta Rápida de Precios y Stock</h3>
+                <input type="text" id="buscar-precio-solo" placeholder="🔍 Buscar producto..." oninput="renderSoloPrecios()">
+                <div id="lista-solo-precios"></div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN MIS VENTAS DEL DÍA -->
+        <div id="sec-mis-ventas" class="sec-app" style="display:none;">
+            <div class="card">
+                <h3>🧾 Mis Remitos de Hoy (<span id="fecha-hoy-lbl"></span>)</h3>
+                <div id="resumen-caja-vendedor" style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:12px; font-size:13px; line-height:1.6;"></div>
+                <div id="lista-mis-remitos"></div>
+            </div>
+        </div>
+
+        <div class="nav-bottom">
+            <button id="nav-remito" class="active" onclick="cambiarSecApp('sec-remito', this)">🧾 Nuevo Remito</button>
+            <button id="nav-precios" onclick="cambiarSecApp('sec-precios', this)">💲 Precios</button>
+            <button id="nav-ventas" onclick="cambiarSecApp('sec-mis-ventas', this)">📊 Mis Ventas</button>
+        </div>
+    </div>
+    <script>
+
+        // =========================================================
+        // BLOQUE 4: LÓGICA DE DATOS, REMITOS Y SINCRONIZACIÓN GITHUB
+        // =========================================================
+        let cfgGh = JSON.parse(localStorage.getItem('APP_VEN_GH')) || { user: '', repo: 'catalogo', token: '' };
+        let datosSistema = null;
+        let vendedorActual = JSON.parse(localStorage.getItem('APP_VEN_SESION')) || null;
+        let carritoRemito = [];
+        let remitosDelDia = [];
+
+        function obtenerFechaHoy() {
+            let h = new Date();
+            return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatoPeso(val) {
+            return "$ " + Math.round(Number(val) || 0).toLocaleString("es-AR");
+        }
+
+        window.onload = function() {
+            document.getElementById('gh-user').value = cfgGh.user;
+            document.getElementById('gh-repo').value = cfgGh.repo;
+            document.getElementById('gh-token').value = cfgGh.token;
+            if (cfgGh.user && cfgGh.repo && cfgGh.token) {
+                cargarDatosDesdeGitHub(true);
+            }
+        };
+
+        async function cargarDatosDesdeGitHub(autoLogin = false) {
+            let user = document.getElementById('gh-user').value.trim();
+            let repo = document.getElementById('gh-repo').value.trim() || "catalogo";
+            let token = document.getElementById('gh-token').value.trim();
+            if (!user || !repo || !token) { alert("Completá Usuario, Repositorio y Token."); return; }
+
+            cfgGh = { user, repo, token };
+            localStorage.setItem('APP_VEN_GH', JSON.stringify(cfgGh));
+
+            let st = document.getElementById('login-status');
+            let btn = document.getElementById('btn-conectar');
+            btn.disabled = true; btn.innerText = "⏳ Descargando catálogo...";
+            st.style.color = "#38bdf8"; st.innerText = "Conectando...";
+
+            try {
+                let apiUrl = "https:" + "//" + "api." + "github" + ".com/repos/" + user + "/" + repo + "/contents/datos_app.json";
+                let res = await fetch(apiUrl, { headers: { "Authorization": `token ${token}`, "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
+                if (!res.ok) throw new Error("No se encontró datos_app.json (Sincronizá primero desde el Panel Principal)");
+                let fileJson = await res.json();
+                let decoded = decodeURIComponent(escape(atob(fileJson.content.replace(/\n/g, ''))));
+                datosSistema = JSON.parse(decoded);
+
+                document.getElementById('app-titulo').innerText = "🚚 " + (datosSistema.negocio || "App Vendedores");
+                let selV = document.getElementById('sel-vendedor');
+                selV.innerHTML = datosSistema.vendedores.map((v, idx) => `<option value="${idx}">${v.nombre}</option>`).join('');
+                document.getElementById('card-seleccion-vendedor').style.display = "block";
+                st.style.color = "#4ade80"; st.innerText = `✅ Catálogo actualizado (${datosSistema.productos.length} productos)`;
+
+                if (autoLogin && vendedorActual) {
+                    let vEnc = datosSistema.vendedores.find(x => x.id === vendedorActual.id);
+                    if (vEnc) { vendedorActual = vEnc; await entrarAlPanelVendedor(); }
+                }
+            } catch (e) {
+                st.style.color = "#f87171"; st.innerText = "❌ Error: " + e.message;
+            } finally {
+                btn.disabled = false; btn.innerText = "🔄 Conectar y Descargar Catálogo";
+            }
+        }
+
+        async function iniciarSesionVendedor() {
+            let idx = document.getElementById('sel-vendedor').value;
+            let pin = document.getElementById('pin-vendedor').value.trim();
+            let v = datosSistema.vendedores[idx];
+            if (!v || v.pin !== pin) { alert("PIN incorrecto."); return; }
+            vendedorActual = v;
+            localStorage.setItem('APP_VEN_SESION', JSON.stringify(v));
+            await entrarAlPanelVendedor();
+        }
+
+        async function entrarAlPanelVendedor() {
+            document.getElementById('pantalla-login').style.display = "none";
+            document.getElementById('pantalla-app').style.display = "block";
+            document.getElementById('btn-salir').style.display = "inline-block";
+            document.getElementById('app-vendedor-activo').innerText = "Vendedor: " + vendedorActual.nombre;
+            document.getElementById('fecha-hoy-lbl').innerText = obtenerFechaHoy();
+
+            await descargarMisRemitosDeHoy();
+            cargarSelectClientes();
+            renderListaProductosRemito();
+            renderSoloPrecios();
+            renderMisVentas();
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('APP_VEN_SESION');
+            vendedorActual = null;
+            location.reload();
+        }
+
+        async function descargarMisRemitosDeHoy() {
+            let archivo = `ventas_${vendedorActual.id}_${obtenerFechaHoy()}.json`;
+            let apiUrl = "https:" + "//" + "api." + "github" + ".com/repos/" + cfgGh.user + "/" + cfgGh.repo + "/contents/" + archivo;
+            try {
+                let res = await fetch(apiUrl, { headers: { "Authorization": `token ${cfgGh.token}`, "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
+                if (res.ok) {
+                    let fJson = await res.json();
+                    let decoded = decodeURIComponent(escape(atob(fJson.content.replace(/\n/g, ''))));
+                    remitosDelDia = JSON.parse(decoded);
+                    // Descontar localmente lo ya vendido hoy para ver stock real disponible
+                    remitosDelDia.forEach(rem => {
+                        rem.items.forEach(it => {
+                            let p = datosSistema.productos.find(x => x.nombre === it.nombre);
+                            if (p) p.stock = Math.max(0, p.stock - it.cant);
+                        });
+                    });
+                } else {
+                    remitosDelDia = [];
+                }
+            } catch (e) { remitosDelDia = []; }
+        }
+
+        function cargarSelectClientes() {
+            let sel = document.getElementById('rem-cliente');
+            let lista = datosSistema.clientes || [];
+            let opts = `<option value="CONSUMIDOR_FINAL">Consumidor Final (Minorista)</option>` +
+                lista.map((c, idx) => `<option value="${idx}">${c.nombre} [${c.tipo}]</option>`).join('');
+            sel.innerHTML = opts;
+            alCambiarCliente();
+        }
+
+        function obtenerClienteSeleccionado() {
+            let val = document.getElementById('rem-cliente').value;
+            if (val === "CONSUMIDOR_FINAL") return { nombre: "Consumidor Final", tipo: "Minorista", saldo: 0 };
+            return datosSistema.clientes[parseInt(val)];
+        }
+
+        function alCambiarCliente() {
+            let cli = obtenerClienteSeleccionado();
+            let badge = document.getElementById('rem-badge-tipo');
+            badge.innerText = "Lista: " + cli.tipo;
+            badge.className = "badge " + (cli.tipo === "Mayorista 2" ? "b-may2" : (cli.tipo === "Mayorista 1" ? "b-may1" : "b-min"));
+            let deudaDiv = document.getElementById('rem-deuda-info');
+            deudaDiv.innerText = cli.saldo > 0 ? `⚠️ Saldo deudor anterior: ${formatoPeso(cli.saldo)}` : "";
+
+            // Recalcular precios del carrito si cambió de tipo de cliente
+            carritoRemito.forEach(it => {
+                let prod = datosSistema.productos.find(p => p.nombre === it.nombre);
+                if (prod) it.precioUnit = obtenerPrecioSegunTipo(prod, cli.tipo);
+            });
+            renderListaProductosRemito();
+            renderCarritoRemito();
+        }
+
+        function nuevoClienteRapido() {
+            let nom = prompt("Nombre del Cliente / Comercio nuevo:");
+            if (!nom || !nom.trim()) return;
+            let tipoNum = prompt("Tipo de lista:\n1 = Minorista\n2 = Mayorista 1\n3 = Mayorista 2", "1");
+            let tipo = tipoNum === "3" ? "Mayorista 2" : (tipoNum === "2" ? "Mayorista 1" : "Minorista");
+            datosSistema.clientes.push({ id: "CLI-APP-" + Date.now(), nombre: nom.trim(), tipo: tipo, tel: "", dir: "", saldo: 0 });
+            cargarSelectClientes();
+            document.getElementById('rem-cliente').value = String(datosSistema.clientes.length - 1);
+            alCambiarCliente();
+        }
+
+        function obtenerPrecioSegunTipo(prod, tipoCliente) {
+            if (tipoCliente === "Mayorista 2") return Number(prod.vMay2) || Number(prod.vMin);
+            if (tipoCliente === "Mayorista 1") return Number(prod.vMay1) || Number(prod.vMin);
+            return Number(prod.vMin);
+        }
+
+                function renderListaProductosRemito() {
+            let txt = document.getElementById('buscar-prod-rem').value.toLowerCase().trim();
+            let cont = document.getElementById('lista-prods-disponibles');
+            let cli = obtenerClienteSeleccionado();
+            cont.innerHTML = '';
+
+            datosSistema.productos.filter(p => p.stock > 0 && (!txt || p.nombre.toLowerCase().includes(txt))).forEach((p, idx) => {
+                let precio = obtenerPrecioSegunTipo(p, cli.tipo);
+                cont.innerHTML += `
+                    <div class="prod-item">
+                        <div class="prod-info">
+                            <div class="prod-nom">${p.nombre}</div>
+                            <div class="prod-sub">Stock disp: <b>${p.stock}</b> • <span class="prod-precio">${formatoPeso(precio)}</span></div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <input type="number" id="cant-in-${idx}" value="1" min="1" max="${p.stock}" onfocus="this.select()" style="width:54px; padding:6px 4px; text-align:center; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:bold; font-size:14px; margin:0;">
+                            <button type="button" class="btn-sm btn-green" onclick="agregarAlRemito('${p.nombre.replace(/'/g, "\\'")}', ${idx})">+ Agregar</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function agregarAlRemito(nombreProd, idxInput) {
+            let prod = datosSistema.productos.find(p => p.nombre === nombreProd);
+            if (!prod || prod.stock <= 0) return;
+
+            let cantAgregar = 1;
+            let inp = idxInput !== undefined ? document.getElementById(`cant-in-${idxInput}`) : null;
+            if (inp) {
+                cantAgregar = parseInt(inp.value, 10);
+                if (isNaN(cantAgregar) || cantAgregar < 1) cantAgregar = 1;
+            }
+
+            let cli = obtenerClienteSeleccionado();
+            let precio = obtenerPrecioSegunTipo(prod, cli.tipo);
+
+            let ex = carritoRemito.find(x => x.nombre === nombreProd);
+            let cantActual = ex ? ex.cant : 0;
+
+            if (cantActual + cantAgregar > prod.stock) {
+                alert(`Stock insuficiente. Solo hay ${prod.stock} unidades disponibles (ya tenés ${cantActual} en el remito).`);
+                return;
+            }
+
+            if (ex) {
+                ex.cant += cantAgregar;
+            } else {
+                carritoRemito.push({ nombre: prod.nombre, cant: cantAgregar, precioUnit: precio });
+            }
+
+            if (inp) inp.value = 1;
+            renderCarritoRemito();
+        }
+
+        function cambiarCantEnCarrito(idx, nuevaCant) {
+            let item = carritoRemito[idx];
+            if (!item) return;
+            let prod = datosSistema.productos.find(p => p.nombre === item.nombre);
+            let cant = parseInt(nuevaCant, 10);
+            if (isNaN(cant) || cant < 1) cant = 1;
+            if (prod && cant > prod.stock) {
+                alert(`Stock insuficiente. Máximo disponible: ${prod.stock}`);
+                cant = prod.stock;
+            }
+            item.cant = cant;
+            renderCarritoRemito();
+        }
+
+        function quitarDelRemito(idx) {
+            carritoRemito.splice(idx, 1);
+            renderCarritoRemito();
+        }
+
+        function renderCarritoRemito() {
+            let cont = document.getElementById('remito-items-lista');
+            let total = 0;
+            if (carritoRemito.length === 0) {
+                cont.innerHTML = '<p style="color:#94a3b8; font-size:13px;">Todavía no agregaste productos.</p>';
+                document.getElementById('remito-total').innerText = "$ 0";
+                return;
+            }
+            cont.innerHTML = carritoRemito.map((it, idx) => {
+                let sub = it.cant * it.precioUnit;
+                total += sub;
+                return `
+                    <div class="remito-row">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input type="number" value="${it.cant}" min="1" onchange="cambiarCantEnCarrito(${idx}, this.value)" onfocus="this.select()" style="width:52px; padding:4px; text-align:center; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#38bdf8; font-weight:bold; font-size:14px; margin:0;">
+                            <div><b>${it.nombre}</b><br><small style="color:#94a3b8;">${formatoPeso(it.precioUnit)} c/u</small></div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <b style="color:#4ade80;">${formatoPeso(sub)}</b>
+                            <button type="button" class="btn-red" onclick="quitarDelRemito(${idx})">X</button>
+                        </div>
+                    </div>`;
+            }).join('');
+            document.getElementById('remito-total').innerText = formatoPeso(total);
+        }
+
+
+        function renderCarritoRemito() {
+            let cont = document.getElementById('remito-items-lista');
+            let total = 0;
+            if (carritoRemito.length === 0) {
+                cont.innerHTML = '<p style="color:#94a3b8; font-size:13px;">Todavía no agregaste productos.</p>';
+                document.getElementById('remito-total').innerText = "$ 0";
+                return;
+            }
+            cont.innerHTML = carritoRemito.map((it, idx) => {
+                let sub = it.cant * it.precioUnit;
+                total += sub;
+                return `
+                    <div class="remito-row">
+                        <div><b>${it.cant}x</b> ${it.nombre}<br><small style="color:#94a3b8;">${formatoPeso(it.precioUnit)} c/u</small></div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <b style="color:#4ade80;">${formatoPeso(sub)}</b>
+                            <button type="button" class="btn-red" onclick="quitarDelRemito(${idx})">X</button>
+                        </div>
+                    </div>`;
+            }).join('');
+            document.getElementById('remito-total').innerText = formatoPeso(total);
+        }
+
+        async function confirmarYSubirRemito() {
+            if (carritoRemito.length === 0) { alert("Agregá al menos un producto al remito."); return; }
+            let cli = obtenerClienteSeleccionado();
+            let medio = document.getElementById('rem-medio-pago').value;
+            let total = carritoRemito.reduce((acc, it) => acc + (it.cant * it.precioUnit), 0);
+
+            if (!confirm(`¿Confirmar remito para ${cli.nombre} por ${formatoPeso(total)} (${medio})?`)) return;
+
+            let btn = document.getElementById('btn-confirmar-remito');
+            let st = document.getElementById('remito-status');
+            btn.disabled = true; btn.innerText = "⏳ Guardando remito en la nube...";
+            st.style.color = "#38bdf8"; st.innerText = "Subiendo venta...";
+
+            let nuevoRemito = {
+                idRemito: vendedorActual.id.toUpperCase() + "-" + Date.now(),
+                fecha: obtenerFechaHoy(),
+                hora: new Date().toLocaleTimeString("es-AR", { hour: '2-digit', minute: '2-digit' }),
+                vendedorId: vendedorActual.id,
+                vendedorNombre: vendedorActual.nombre,
+                clienteNombre: cli.nombre,
+                clienteTipo: cli.tipo,
+                medioPago: medio,
+                total: total,
+                items: JSON.parse(JSON.stringify(carritoRemito))
+            };
+
+            try {
+                let archivo = `ventas_${vendedorActual.id}_${obtenerFechaHoy()}.json`;
+                let apiUrl = "https:" + "//" + "api." + "github" + ".com/repos/" + cfgGh.user + "/" + cfgGh.repo + "/contents/" + archivo;
+                let headers = { "Authorization": `token ${cfgGh.token}`, "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json" };
+
+                let sha = null;
+                let listaActualizada = [];
+                let checkRes = await fetch(apiUrl, { headers: headers, cache: "no-store" });
+                if (checkRes.ok) {
+                    let fData = await checkRes.json();
+                    sha = fData.sha;
+                    let dec = decodeURIComponent(escape(atob(fData.content.replace(/\n/g, ''))));
+                    listaActualizada = JSON.parse(dec);
+                }
+                listaActualizada.push(nuevoRemito);
+
+                let utf8Bytes = new TextEncoder().encode(JSON.stringify(listaActualizada, null, 2));
+                let binStr = "";
+                for (let i = 0; i < utf8Bytes.length; i++) binStr += String.fromCharCode(utf8Bytes[i]);
+                let body = { message: `Remito ${nuevoRemito.idRemito} - ${vendedorActual.nombre}`, content: btoa(binStr) };
+                if (sha) body.sha = sha;
+
+                let putRes = await fetch(apiUrl, { method: "PUT", headers: headers, body: JSON.stringify(body) });
+                if (!putRes.ok) throw new Error("Error al guardar en GitHub (" + putRes.status + ")");
+
+                carritoRemito.forEach(it => {
+                    let p = datosSistema.productos.find(x => x.nombre === it.nombre);
+                    if (p) p.stock = Math.max(0, p.stock - it.cant);
+                });
+                remitosDelDia = listaActualizada;
+                carritoRemito = [];
+                renderCarritoRemito();
+                renderListaProductosRemito();
+                renderSoloPrecios();
+                renderMisVentas();
+
+                st.style.color = "#4ade80"; st.innerText = "✅ ¡Remito guardado y stock actualizado!";
+                alert("🎉 ¡Remito registrado con éxito!");
+            } catch (e) {
+                st.style.color = "#f87171"; st.innerText = "❌ Error: " + e.message;
+                alert("Error al subir el remito: " + e.message);
+            } finally {
+                btn.disabled = false; btn.innerText = "✅ Confirmar Remito y Guardar";
+            }
+        }
+
+        function renderSoloPrecios() {
+            let txt = (document.getElementById('buscar-precio-solo')?.value || '').toLowerCase().trim();
+            let cont = document.getElementById('lista-solo-precios');
+            cont.innerHTML = '';
+            datosSistema.productos.filter(p => !txt || p.nombre.toLowerCase().includes(txt)).forEach(p => {
+                cont.innerHTML += `
+                    <div class="prod-item" style="flex-direction:column; align-items:flex-start;">
+                        <div class="prod-nom">${p.nombre} <small style="color:#94a3b8;">(Stock: ${p.stock})</small></div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:13px; margin-top:4px;">
+                            <span style="color:#38bdf8;">Min: <b>${formatoPeso(p.vMin)}</b></span>
+                            <span style="color:#a855f7;">May1: <b>${formatoPeso(p.vMay1)}</b></span>
+                            <span style="color:#4ade80;">May2: <b>${formatoPeso(p.vMay2)}</b></span>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function renderMisVentas() {
+            let resDiv = document.getElementById('resumen-caja-vendedor');
+            let listDiv = document.getElementById('lista-mis-remitos');
+            let ef = 0, trf = 0, mp = 0, cc = 0;
+
+            remitosDelDia.forEach(r => {
+                let t = Number(r.total) || 0;
+                if (r.medioPago === "Efectivo") ef += t;
+                else if (r.medioPago === "Transferencia") trf += t;
+                else if (r.medioPago === "Mercado Pago") mp += t;
+                else cc += t;
+            });
+
+            resDiv.innerHTML = `
+                <div>💵 Efectivo: <b style="color:#4ade80;">${formatoPeso(ef)}</b></div>
+                <div>🏦 Transferencia: <b style="color:#38bdf8;">${formatoPeso(trf)}</b></div>
+                <div>📱 Mercado Pago: <b style="color:#a855f7;">${formatoPeso(mp)}</b></div>
+                <div>📒 Cuenta Corriente (Fiado): <b style="color:#f87171;">${formatoPeso(cc)}</b></div>`;
+
+            if (remitosDelDia.length === 0) {
+                listDiv.innerHTML = '<p style="color:#94a3b8; font-size:13px;">Aún no cargaste remitos hoy.</p>';
+                return;
+            }
+            listDiv.innerHTML = remitosDelDia.slice().reverse().map(r => `
+                <div class="prod-item" style="flex-direction:column; align-items:flex-start;">
+                    <div style="display:flex; justify-content:space-between; width:100%;">
+                        <b>${r.clienteNombre}</b>
+                        <b style="color:#4ade80;">${formatoPeso(r.total)}</b>
+                    </div>
+                    <div class="prod-sub">${r.hora} hs • ${r.medioPago} • ${r.items.length} ítem(s)</div>
+                </div>`).join('');
+        }
+
+        function cambiarSecApp(secId, btn) {
+            document.querySelectorAll('.sec-app').forEach(s => s.style.display = 'none');
+            document.getElementById(secId).style.display = 'block';
+            document.querySelectorAll('.nav-bottom button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
