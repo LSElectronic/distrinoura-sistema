@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T12:52:14.119Z",
+  "actualizado": "2026-12-17T13:23:08.338Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
@@ -83,7 +83,7 @@
     {
       "nombre": "Bolsa Camiseta 30 x 40",
       "categoria": "Bolsas Camiseta",
-      "stock": 90,
+      "stock": 9,
       "vMin": 7400,
       "vMay1": 6600,
       "vMay2": 6100
