@@ -87,5 +87,34 @@
         "precioUnit": 7300
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797551275816",
+    "fecha": "2026-12-17",
+    "hora": "08:47 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Maria jose",
+    "clienteTipo": "Minorista",
+    "clienteTel": "1144391668",
+    "clienteDir": "",
+    "medioPago": "Efectivo",
+    "total": 15100,
+    "abonoDeuda": 0,
+    "medioAbonoDeuda": "",
+    "saldoAnterior": 0,
+    "saldoNuevo": 0,
+    "items": [
+      {
+        "nombre": "Bolsa Camiseta 30 x 40",
+        "cant": 1,
+        "precioUnit": 7400
+      },
+      {
+        "nombre": "Bolsa Camiseta 35 x 45",
+        "cant": 1,
+        "precioUnit": 7700
+      }
+    ]
   }
 ]
