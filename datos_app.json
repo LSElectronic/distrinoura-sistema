@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T22:25:59.256Z",
+  "actualizado": "2026-12-17T23:45:43.867Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
@@ -77,6 +77,14 @@
       "tel": "1134556790",
       "dir": "Balcarce 1234",
       "saldo": 18000
+    },
+    {
+      "id": "CLI-1797551125529",
+      "nombre": "Maria jose",
+      "tipo": "Minorista",
+      "tel": "1144391668",
+      "dir": "",
+      "saldo": 0
     }
   ],
   "productos": [
