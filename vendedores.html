@@ -18,6 +18,7 @@
         button { background: #38bdf8; color: #0f172a; border: none; padding: 12px; font-weight: bold; border-radius: 8px; font-size: 15px; width: 100%; cursor: pointer; }
         button:active { opacity: 0.85; }
         .btn-green { background: #22c55e; color: #0f172a; }
+        .btn-wsp { background: #16a34a; color: #fff; }
         .btn-purple { background: #a855f7; color: #fff; }
         .btn-red { background: #ef4444; color: #fff; padding: 6px 10px; width: auto; font-size: 13px; }
         .btn-sm { padding: 7px 12px; font-size: 13px; width: auto; }
@@ -33,6 +34,7 @@
         .remito-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding: 8px 0; font-size: 14px; }
         .total-box { background: #0f172a; border: 1px solid #22c55e; border-radius: 8px; padding: 12px; text-align: right; margin: 12px 0; }
         .total-box span { font-size: 22px; font-weight: 800; color: #4ade80; }
+        .deuda-box { background: #0f172a; border: 1px solid #eab308; border-radius: 8px; padding: 12px; margin: 12px 0; }
         .nav-bottom { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; padding: 8px; gap: 8px; z-index: 100; }
         .nav-bottom button { flex: 1; padding: 10px 5px; font-size: 13px; background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
         .nav-bottom button.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
@@ -77,13 +79,13 @@
         <div id="sec-remito" class="sec-app">
             <div class="card">
                 <h3>1. Seleccionar Cliente</h3>
-		<input type="text" id="buscar-cli-rem" placeholder="🔍 Buscar cliente por nombre o dirección..." oninput="cargarSelectClientes()">
+                <input type="text" id="buscar-cli-rem" placeholder="🔍 Buscar cliente por nombre o dirección..." oninput="cargarSelectClientes()">
                 <select id="rem-cliente" onchange="alCambiarCliente()"></select>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                     <span id="rem-badge-tipo" class="badge b-min">Lista: Minorista</span>
                     <button type="button" class="btn-sm" onclick="nuevoClienteRapido()" style="background:#334155; color:#38bdf8;">+ Cliente Nuevo</button>
                 </div>
-                <div id="rem-deuda-info" style="font-size:12px; color:#f87171;"></div>
+                <div id="rem-deuda-info" style="font-size:13px; font-weight:bold; color:#f87171;"></div>
             </div>
 
             <div class="card">
@@ -96,11 +98,11 @@
                 <h3>3. Detalle del Remito y Cobro</h3>
                 <div id="remito-items-lista"><p style="color:#94a3b8; font-size:13px;">Todavía no agregaste productos.</p></div>
                 <div class="total-box">
-                    <div style="font-size:12px; color:#94a3b8;">TOTAL A COBRAR</div>
+                    <div style="font-size:12px; color:#94a3b8;">TOTAL COMPRA DEL MOMENTO</div>
                     <span id="remito-total">$ 0</span>
                 </div>
 
-                <label style="font-size:13px; font-weight:bold; color:#38bdf8;">💳 Condición / Medio de Pago:</label>
+                <label style="font-size:13px; font-weight:bold; color:#38bdf8;">💳 Condición / Medio de Pago (Compra actual):</label>
                 <select id="rem-medio-pago">
                     <option value="Efectivo">💵 Efectivo</option>
                     <option value="Transferencia">🏦 Transferencia</option>
@@ -108,8 +110,23 @@
                     <option value="Cuenta Corriente">📒 No pagó (Va a Cuenta Corriente)</option>
                 </select>
 
+                <!-- COBRANZA DE DEUDA ANTERIOR POR SEPARADO -->
+                <div id="box-cobro-deuda" class="deuda-box" style="display:none;">
+                    <div style="font-size:13px; font-weight:bold; color:#facc15; margin-bottom:4px;">💰 Cobranza de Deuda Anterior (Por separado)</div>
+                    <div id="lbl-saldo-disponible-abono" style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">No se suma a la venta del momento.</div>
+                    <input type="number" id="rem-abono-deuda" min="0" step="any" placeholder="Importe que entrega a cuenta ($ 0)" oninput="actualizarResumenTotalEfectivo()">
+                    <label style="font-size:12px; color:#cbd5e1;">Medio de pago de la entrega:</label>
+                    <select id="rem-medio-abono" style="margin-bottom:4px;">
+                        <option value="Efectivo">💵 Efectivo</option>
+                        <option value="Transferencia">🏦 Transferencia</option>
+                        <option value="Mercado Pago">📱 Mercado Pago</option>
+                    </select>
+                    <div id="resumen-fisico-cobrar" style="font-size:13px; color:#4ade80; font-weight:bold; margin-top:6px;"></div>
+                </div>
+
                 <button type="button" onclick="confirmarYSubirRemito()" id="btn-confirmar-remito" class="btn-green" style="font-size:16px; padding:14px;">✅ Confirmar Remito y Guardar</button>
                 <div id="remito-status" style="font-size:13px; margin-top:8px;"></div>
+                <div id="post-remito-wsp" style="margin-top:10px;"></div>
             </div>
         </div>
 
@@ -137,187 +154,9 @@
             <button id="nav-ventas" onclick="cambiarSecApp('sec-mis-ventas', this)">📊 Mis Ventas</button>
         </div>
     </div>
+
     <script>
-
-        // =========================================================
-        // BLOQUE 4: LÓGICA DE DATOS, REMITOS Y SINCRONIZACIÓN GITHUB
-        // =========================================================
-        let cfgGh = JSON.parse(localStorage.getItem('APP_VEN_GH')) || { user: '', repo: 'catalogo', token: '' };
-        let datosSistema = null;
-        let vendedorActual = JSON.parse(localStorage.getItem('APP_VEN_SESION')) || null;
-        let carritoRemito = [];
-        let remitosDelDia = [];
-
-        function obtenerFechaHoy() {
-            let h = new Date();
-            return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
-        }
-
-        function formatoPeso(val) {
-            return "$ " + Math.round(Number(val) || 0).toLocaleString("es-AR");
-        }
-
-        window.onload = function() {
-            document.getElementById('gh-user').value = cfgGh.user;
-            document.getElementById('gh-repo').value = cfgGh.repo;
-            document.getElementById('gh-token').value = cfgGh.token;
-            if (cfgGh.user && cfgGh.repo && cfgGh.token) {
-                cargarDatosDesdeGitHub(true);
-            }
-        };
-
-        async function cargarDatosDesdeGitHub(autoLogin = false) {
-            let user = document.getElementById('gh-user').value.trim();
-            let repo = document.getElementById('gh-repo').value.trim() || "catalogo";
-            let token = document.getElementById('gh-token').value.trim();
-            if (!user || !repo || !token) { alert("Completá Usuario, Repositorio y Token."); return; }
-
-            cfgGh = { user, repo, token };
-            localStorage.setItem('APP_VEN_GH', JSON.stringify(cfgGh));
-
-            let st = document.getElementById('login-status');
-            let btn = document.getElementById('btn-conectar');
-            btn.disabled = true; btn.innerText = "⏳ Descargando catálogo...";
-            st.style.color = "#38bdf8"; st.innerText = "Conectando...";
-
-            try {
-                let apiUrl = "https:" + "//" + "api." + "github" + ".com/repos/" + user + "/" + repo + "/contents/datos_app.json";
-                let res = await fetch(apiUrl, { headers: { "Authorization": `token ${token}`, "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
-                if (!res.ok) throw new Error("No se encontró datos_app.json (Sincronizá primero desde el Panel Principal)");
-                let fileJson = await res.json();
-                let decoded = decodeURIComponent(escape(atob(fileJson.content.replace(/\n/g, ''))));
-                datosSistema = JSON.parse(decoded);
-
-                document.getElementById('app-titulo').innerText = "🚚 " + (datosSistema.negocio || "App Vendedores");
-                let selV = document.getElementById('sel-vendedor');
-                selV.innerHTML = datosSistema.vendedores.map((v, idx) => `<option value="${idx}">${v.nombre}</option>`).join('');
-                document.getElementById('card-seleccion-vendedor').style.display = "block";
-                st.style.color = "#4ade80"; st.innerText = `✅ Catálogo actualizado (${datosSistema.productos.length} productos)`;
-
-                if (autoLogin && vendedorActual) {
-                    let vEnc = datosSistema.vendedores.find(x => x.id === vendedorActual.id);
-                    if (vEnc) { vendedorActual = vEnc; await entrarAlPanelVendedor(); }
-                }
-            } catch (e) {
-                st.style.color = "#f87171"; st.innerText = "❌ Error: " + e.message;
-            } finally {
-                btn.disabled = false; btn.innerText = "🔄 Conectar y Descargar Catálogo";
-            }
-        }
-
-        async function iniciarSesionVendedor() {
-            let idx = document.getElementById('sel-vendedor').value;
-            let pin = document.getElementById('pin-vendedor').value.trim();
-            let v = datosSistema.vendedores[idx];
-            if (!v || v.pin !== pin) { alert("PIN incorrecto."); return; }
-            vendedorActual = v;
-            localStorage.setItem('APP_VEN_SESION', JSON.stringify(v));
-            await entrarAlPanelVendedor();
-        }
-
-        async function entrarAlPanelVendedor() {
-            document.getElementById('pantalla-login').style.display = "none";
-            document.getElementById('pantalla-app').style.display = "block";
-            document.getElementById('btn-salir').style.display = "inline-block";
-            document.getElementById('app-vendedor-activo').innerText = "Vendedor: " + vendedorActual.nombre;
-            document.getElementById('fecha-hoy-lbl').innerText = obtenerFechaHoy();
-
-            await descargarMisRemitosDeHoy();
-            cargarSelectClientes();
-            renderListaProductosRemito();
-            renderSoloPrecios();
-            renderMisVentas();
-        }
-
-        function cerrarSesion() {
-            localStorage.removeItem('APP_VEN_SESION');
-            vendedorActual = null;
-            location.reload();
-        }
-
-        async function descargarMisRemitosDeHoy() {
-            let archivo = `ventas_${vendedorActual.id}_${obtenerFechaHoy()}.json`;
-            let apiUrl = "https:" + "//" + "api." + "github" + ".com/repos/" + cfgGh.user + "/" + cfgGh.repo + "/contents/" + archivo;
-            try {
-                let res = await fetch(apiUrl, { headers: { "Authorization": `token ${cfgGh.token}`, "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
-                if (res.ok) {
-                    let fJson = await res.json();
-                    let decoded = decodeURIComponent(escape(atob(fJson.content.replace(/\n/g, ''))));
-                    remitosDelDia = JSON.parse(decoded);
-                    // Descontar localmente lo ya vendido hoy para ver stock real disponible
-                    remitosDelDia.forEach(rem => {
-                        rem.items.forEach(it => {
-                            let p = datosSistema.productos.find(x => x.nombre === it.nombre);
-                            if (p) p.stock = Math.max(0, p.stock - it.cant);
-                        });
-                    });
-                } else {
-                    remitosDelDia = [];
-                }
-            } catch (e) { remitosDelDia = []; }
-        }
-
-                function cargarSelectClientes() {
-            let sel = document.getElementById('rem-cliente');
-            let valorPrevio = sel.value;
-            let filtro = (document.getElementById('buscar-cli-rem')?.value || "").toLowerCase().trim();
-            let lista = datosSistema.clientes || [];
-
-            let filtradosOrdenados = lista
-                .map((c, idx) => ({ c, idx }))
-                .filter(item => !filtro || (item.c.nombre + " " + (item.c.dir || "")).toLowerCase().includes(filtro))
-                .sort((a, b) => a.c.nombre.localeCompare(b.c.nombre, 'es', { sensitivity: 'base' }));
-
-            let opts = "";
-            if (!filtro || "consumidor final".includes(filtro)) {
-                opts += `<option value="CONSUMIDOR_FINAL">Consumidor Final (Minorista)</option>`;
-            }
-
-            opts += filtradosOrdenados.map(item => {
-                let dirTxt = item.c.dir ? ` - ${item.c.dir}` : "";
-                return `<option value="${item.idx}">${item.c.nombre} [${item.c.tipo}]${dirTxt}</option>`;
-            }).join('');
-
-            if (!opts) {
-                opts = `<option value="CONSUMIDOR_FINAL">Sin coincidencias (Consumidor Final)</option>`;
-            }
-
-            sel.innerHTML = opts;
-
-            if (filtro && filtradosOrdenados.length > 0) {
-                sel.value = String(filtradosOrdenados[0].idx);
-            } else if (valorPrevio && Array.from(sel.options).some(o => o.value === valorPrevio)) {
-                sel.value = valorPrevio;
-            }
-
-            alCambiarCliente();
-        }
-
-
-        function obtenerClienteSeleccionado() {
-            let val = document.getElementById('rem-cliente').value;
-            if (val === "CONSUMIDOR_FINAL") return { nombre: "Consumidor Final", tipo: "Minorista", saldo: 0 };
-            return datosSistema.clientes[parseInt(val)];
-        }
-
-        function alCambiarCliente() {
-            let cli = obtenerClienteSeleccionado();
-            let badge = document.getElementById('rem-badge-tipo');
-            badge.innerText = "Lista: " + cli.tipo;
-            badge.className = "badge " + (cli.tipo === "Mayorista 2" ? "b-may2" : (cli.tipo === "Mayorista 1" ? "b-may1" : "b-min"));
-            let deudaDiv = document.getElementById('rem-deuda-info');
-            deudaDiv.innerText = cli.saldo > 0 ? `⚠️ Saldo deudor anterior: ${formatoPeso(cli.saldo)}` : "";
-
-            // Recalcular precios del carrito si cambió de tipo de cliente
-            carritoRemito.forEach(it => {
-                let prod = datosSistema.productos.find(p => p.nombre === it.nombre);
-                if (prod) it.precioUnit = obtenerPrecioSegunTipo(prod, cli.tipo);
-            });
-            renderListaProductosRemito();
-            renderCarritoRemito();
-        }
-
-                function nuevoClienteRapido() {
+        function nuevoClienteRapido() {
             let viejo = document.getElementById('modal-nuevo-cli-app');
             if (viejo) viejo.remove();
 
@@ -327,23 +166,18 @@
             modal.innerHTML = `
                 <div style="background:#1e293b; border:1px solid #475569; border-radius:12px; max-width:400px; width:100%; padding:18px; color:#f8fafc; box-shadow:0 15px 30px rgba(0,0,0,0.6);">
                     <h3 style="margin:0 0 12px 0; color:#38bdf8; font-size:17px;">➕ Nuevo Cliente / Comercio</h3>
-                    
                     <label style="font-size:12px; color:#cbd5e1;">Nombre / Comercio (*):</label>
                     <input type="text" id="nc-app-nom" placeholder="Ej: Kiosco El Sol" style="width:100%; margin:4px 0 10px 0;">
-                    
-                    <label style="font-size:12px; color:#cbd5e1;">Teléfono / WhatsApp:</label>
+                    <label style="font-size:12px; color:#cbd5e1;">Teléfono / WhatsApp (con código de área):</label>
                     <input type="tel" id="nc-app-tel" placeholder="Ej: 1122334455" style="width:100%; margin:4px 0 10px 0;">
-                    
                     <label style="font-size:12px; color:#cbd5e1;">Dirección / Localidad:</label>
                     <input type="text" id="nc-app-dir" placeholder="Ej: Av. San Martín 1234" style="width:100%; margin:4px 0 10px 0;">
-                    
                     <label style="font-size:12px; color:#cbd5e1;">Lista de Precios:</label>
                     <select id="nc-app-tipo" style="width:100%; margin:4px 0 16px 0;">
                         <option value="Minorista">Minorista</option>
                         <option value="Mayorista 1">Mayorista 1</option>
                         <option value="Mayorista 2">Mayorista 2</option>
                     </select>
-
                     <div style="display:flex; gap:8px;">
                         <button type="button" onclick="document.getElementById('modal-nuevo-cli-app').remove()" style="flex:1; background:#475569; color:#fff; padding:10px; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Cancelar</button>
                         <button type="button" onclick="guardarClienteRapidoApp()" class="btn-green" style="flex:1; padding:10px; margin:0;">Guardar</button>
@@ -354,7 +188,7 @@
             setTimeout(() => document.getElementById('nc-app-nom')?.focus(), 50);
         }
 
-               function guardarClienteRapidoApp() {
+        function guardarClienteRapidoApp() {
             let nom = (document.getElementById('nc-app-nom')?.value || "").trim();
             if (!nom) { alert("Ingresá el nombre del cliente o comercio."); return; }
             let tel = (document.getElementById('nc-app-tel')?.value || "").trim();
@@ -377,14 +211,13 @@
             alCambiarCliente();
         }
 
-
         function obtenerPrecioSegunTipo(prod, tipoCliente) {
             if (tipoCliente === "Mayorista 2") return Number(prod.vMay2) || Number(prod.vMin);
             if (tipoCliente === "Mayorista 1") return Number(prod.vMay1) || Number(prod.vMin);
             return Number(prod.vMin);
         }
 
-                function renderListaProductosRemito() {
+        function renderListaProductosRemito() {
             let txt = document.getElementById('buscar-prod-rem').value.toLowerCase().trim();
             let cont = document.getElementById('lista-prods-disponibles');
             let cli = obtenerClienteSeleccionado();
@@ -405,7 +238,6 @@
                     </div>`;
             });
         }
-
         function agregarAlRemito(nombreProd, idxInput) {
             let prod = datosSistema.productos.find(p => p.nombre === nombreProd);
             if (!prod || prod.stock <= 0) return;
@@ -436,6 +268,7 @@
 
             if (inp) inp.value = 1;
             renderCarritoRemito();
+            actualizarResumenTotalEfectivo();
         }
 
         function cambiarCantEnCarrito(idx, nuevaCant) {
@@ -450,11 +283,13 @@
             }
             item.cant = cant;
             renderCarritoRemito();
+            actualizarResumenTotalEfectivo();
         }
 
         function quitarDelRemito(idx) {
             carritoRemito.splice(idx, 1);
             renderCarritoRemito();
+            actualizarResumenTotalEfectivo();
         }
 
         function renderCarritoRemito() {
@@ -483,42 +318,39 @@
             document.getElementById('remito-total').innerText = formatoPeso(total);
         }
 
-
-        function renderCarritoRemito() {
-            let cont = document.getElementById('remito-items-lista');
-            let total = 0;
-            if (carritoRemito.length === 0) {
-                cont.innerHTML = '<p style="color:#94a3b8; font-size:13px;">Todavía no agregaste productos.</p>';
-                document.getElementById('remito-total').innerText = "$ 0";
-                return;
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.id === 'rem-medio-pago') {
+                actualizarResumenTotalEfectivo();
             }
-            cont.innerHTML = carritoRemito.map((it, idx) => {
-                let sub = it.cant * it.precioUnit;
-                total += sub;
-                return `
-                    <div class="remito-row">
-                        <div><b>${it.cant}x</b> ${it.nombre}<br><small style="color:#94a3b8;">${formatoPeso(it.precioUnit)} c/u</small></div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <b style="color:#4ade80;">${formatoPeso(sub)}</b>
-                            <button type="button" class="btn-red" onclick="quitarDelRemito(${idx})">X</button>
-                        </div>
-                    </div>`;
-            }).join('');
-            document.getElementById('remito-total').innerText = formatoPeso(total);
-        }
+        });
 
         async function confirmarYSubirRemito() {
-            if (carritoRemito.length === 0) { alert("Agregá al menos un producto al remito."); return; }
             let cli = obtenerClienteSeleccionado();
             let medio = document.getElementById('rem-medio-pago').value;
             let total = carritoRemito.reduce((acc, it) => acc + (it.cant * it.precioUnit), 0);
+            let abonoDeuda = Math.max(0, Number(document.getElementById('rem-abono-deuda')?.value) || 0);
+            let medioAbonoDeuda = document.getElementById('rem-medio-abono')?.value || "Efectivo";
 
-            if (!confirm(`¿Confirmar remito para ${cli.nombre} por ${formatoPeso(total)} (${medio})?`)) return;
+            if (carritoRemito.length === 0 && abonoDeuda <= 0) {
+                alert("Agregá al menos un producto al remito o ingresá un importe de cobranza de deuda.");
+                return;
+            }
+
+            let saldoAnterior = obtenerSaldoActualCliente(cli);
+            let saldoNuevo = saldoAnterior;
+            if (carritoRemito.length > 0 && medio === "Cuenta Corriente") saldoNuevo += total;
+            if (abonoDeuda > 0) saldoNuevo = Math.max(0, saldoNuevo - abonoDeuda);
+
+            let msgConfirm = `¿Confirmar operación para ${cli.nombre}?\n`;
+            if (carritoRemito.length > 0) msgConfirm += `• Compra del momento: ${formatoPeso(total)} (${medio})\n`;
+            if (abonoDeuda > 0) msgConfirm += `• Cobro deuda anterior: ${formatoPeso(abonoDeuda)} (${medioAbonoDeuda})\n`;
+
+            if (!confirm(msgConfirm)) return;
 
             let btn = document.getElementById('btn-confirmar-remito');
             let st = document.getElementById('remito-status');
             btn.disabled = true; btn.innerText = "⏳ Guardando remito en la nube...";
-            st.style.color = "#38bdf8"; st.innerText = "Subiendo venta...";
+            st.style.color = "#38bdf8"; st.innerText = "Subiendo operación...";
 
             let nuevoRemito = {
                 idRemito: vendedorActual.id.toUpperCase() + "-" + Date.now(),
@@ -530,8 +362,12 @@
                 clienteTipo: cli.tipo,
                 clienteTel: cli.tel || "",
                 clienteDir: cli.dir || "",
-                medioPago: medio,
+                medioPago: carritoRemito.length > 0 ? medio : "Cobro Deuda",
                 total: total,
+                abonoDeuda: abonoDeuda,
+                medioAbonoDeuda: abonoDeuda > 0 ? medioAbonoDeuda : "",
+                saldoAnterior: saldoAnterior,
+                saldoNuevo: saldoNuevo,
                 items: JSON.parse(JSON.stringify(carritoRemito))
             };
 
@@ -566,19 +402,99 @@
                 });
                 remitosDelDia = listaActualizada;
                 carritoRemito = [];
+                if (document.getElementById('rem-abono-deuda')) document.getElementById('rem-abono-deuda').value = "";
+
                 renderCarritoRemito();
                 renderListaProductosRemito();
                 renderSoloPrecios();
                 renderMisVentas();
+                alCambiarCliente();
 
                 st.style.color = "#4ade80"; st.innerText = "✅ ¡Remito guardado y stock actualizado!";
-                alert("🎉 ¡Remito registrado con éxito!");
+
+                let postWsp = document.getElementById('post-remito-wsp');
+                if (postWsp) {
+                    postWsp.innerHTML = `<button type="button" class="btn-wsp" onclick="enviarRemitoWhatsApp('${nuevoRemito.idRemito}')" style="font-size:15px; padding:12px;">📲 Enviar Comprobante Detallado por WhatsApp</button>`;
+                }
+
+                alert("🎉 ¡Operación registrada con éxito!");
             } catch (e) {
                 st.style.color = "#f87171"; st.innerText = "❌ Error: " + e.message;
                 alert("Error al subir el remito: " + e.message);
             } finally {
                 btn.disabled = false; btn.innerText = "✅ Confirmar Remito y Guardar";
             }
+        }
+        function limpiarTelefonoWhatsApp(telRaw) {
+            let digits = String(telRaw || "").replace(/\D/g, "");
+            if (!digits) return "";
+            if (digits.startsWith("0")) digits = digits.substring(1);
+            if (!digits.startsWith("54")) digits = "549" + digits;
+            return digits;
+        }
+
+        function enviarRemitoWhatsApp(idRemito) {
+            let rem = remitosDelDia.find(r => r.idRemito === idRemito);
+            if (!rem) { alert("No se encontró el remito."); return; }
+
+            let tel = limpiarTelefonoWhatsApp(rem.clienteTel);
+            if (!tel) {
+                let ing = prompt(`Ingresá el WhatsApp de ${rem.clienteNombre} (con código de área, ej: 1122334455):`);
+                if (!ing) return;
+                tel = limpiarTelefonoWhatsApp(ing);
+                if (!tel) { alert("Número inválido."); return; }
+                rem.clienteTel = tel;
+                let cliObj = (datosSistema.clientes || []).find(c => c.nombre.toLowerCase() === rem.clienteNombre.toLowerCase());
+                if (cliObj) cliObj.tel = tel;
+            }
+
+            let negocio = datosSistema.negocio || "Distribuidora";
+            let pF = rem.fecha.split('-');
+            let fechaFmt = pF.length === 3 ? `${pF[2]}/${pF[1]}/${pF[0]}` : rem.fecha;
+
+            let lineas = [];
+            lineas.push(`*🧾 COMPROBANTE DE REMITO - ${negocio.toUpperCase()}*`);
+            lineas.push(`*N°:* #${rem.idRemito}`);
+            lineas.push(`*Fecha:* ${fechaFmt} - ${rem.hora} hs`);
+            lineas.push(`*Vendedor:* ${rem.vendedorNombre}`);
+            lineas.push(`*Cliente:* ${rem.clienteNombre} (${rem.clienteTipo})`);
+            if (rem.clienteDir) lineas.push(`*Dirección:* ${rem.clienteDir}`);
+            lineas.push(`--------------------------------`);
+
+            if (rem.items && rem.items.length > 0) {
+                lineas.push(`*📦 DETALLE DE COMPRA:*`);
+                rem.items.forEach(it => {
+                    let sub = Number(it.cant) * Number(it.precioUnit);
+                    lineas.push(`• ${it.cant}x ${it.nombre}`);
+                    lineas.push(`   _${formatoPeso(it.precioUnit)} c/u = *${formatoPeso(sub)}*_`);
+                });
+                lineas.push(`--------------------------------`);
+                lineas.push(`*💰 TOTAL COMPRA:* *${formatoPeso(rem.total)}*`);
+                lineas.push(`*💳 Condición:* ${rem.medioPago === "Cuenta Corriente" ? "📒 Cuenta Corriente (Pendiente)" : "✅ Pagado (" + rem.medioPago + ")"}`);
+            } else {
+                lineas.push(`*📄 RECIBO DE COBRANZA (Sin compra de mercadería)*`);
+            }
+
+            let tieneDeudaInfo = (Number(rem.saldoAnterior) > 0 || Number(rem.abonoDeuda) > 0 || rem.medioPago === "Cuenta Corriente");
+            if (tieneDeudaInfo) {
+                lineas.push(`--------------------------------`);
+                lineas.push(`*📒 ESTADO DE CUENTA CORRIENTE:*`);
+                lineas.push(`• Saldo anterior: ${formatoPeso(rem.saldoAnterior || 0)}`);
+                if (rem.items && rem.items.length > 0 && rem.medioPago === "Cuenta Corriente") {
+                    lineas.push(`• (+) Compra actual en Cta. Cte.: ${formatoPeso(rem.total)}`);
+                }
+                if (Number(rem.abonoDeuda) > 0) {
+                    lineas.push(`• (-) Entrega / Pago deuda hoy (${rem.medioAbonoDeuda}): *${formatoPeso(rem.abonoDeuda)}*`);
+                }
+                lineas.push(`• *SALDO ACTUAL PENDIENTE:* *${formatoPeso(rem.saldoNuevo || 0)}*`);
+            }
+
+            lineas.push(`--------------------------------`);
+            lineas.push(`¡Muchas gracias por su compra! 🙌`);
+
+            let textoFinal = encodeURIComponent(lineas.join('\n'));
+            let url = `https://wa.me{tel}?text=${textoFinal}`;
+            window.open(url, '_blank');
         }
 
         function renderSoloPrecios() {
@@ -601,34 +517,50 @@
         function renderMisVentas() {
             let resDiv = document.getElementById('resumen-caja-vendedor');
             let listDiv = document.getElementById('lista-mis-remitos');
-            let ef = 0, trf = 0, mp = 0, cc = 0;
+            let ef = 0, trf = 0, mp = 0, cc = 0, cobDeuda = 0;
 
             remitosDelDia.forEach(r => {
                 let t = Number(r.total) || 0;
-                if (r.medioPago === "Efectivo") ef += t;
-                else if (r.medioPago === "Transferencia") trf += t;
-                else if (r.medioPago === "Mercado Pago") mp += t;
-                else cc += t;
+                if (t > 0) {
+                    if (r.medioPago === "Efectivo") ef += t;
+                    else if (r.medioPago === "Transferencia") trf += t;
+                    else if (r.medioPago === "Mercado Pago") mp += t;
+                    else if (r.medioPago === "Cuenta Corriente") cc += t;
+                }
+                let ab = Number(r.abonoDeuda) || 0;
+                if (ab > 0) {
+                    cobDeuda += ab;
+                    if (r.medioAbonoDeuda === "Transferencia") trf += ab;
+                    else if (r.medioAbonoDeuda === "Mercado Pago") mp += ab;
+                    else ef += ab;
+                }
             });
 
             resDiv.innerHTML = `
-                <div>💵 Efectivo: <b style="color:#4ade80;">${formatoPeso(ef)}</b></div>
+                <div>💵 Efectivo (a rendir): <b style="color:#4ade80;">${formatoPeso(ef)}</b></div>
                 <div>🏦 Transferencia: <b style="color:#38bdf8;">${formatoPeso(trf)}</b></div>
                 <div>📱 Mercado Pago: <b style="color:#a855f7;">${formatoPeso(mp)}</b></div>
-                <div>📒 Cuenta Corriente (Fiado): <b style="color:#f87171;">${formatoPeso(cc)}</b></div>`;
+                <div>📒 Cuenta Corriente (Fiado hoy): <b style="color:#f87171;">${formatoPeso(cc)}</b></div>
+                <div style="border-top:1px solid #334155; margin-top:4px; padding-top:4px; color:#facc15;">💰 Deudas anteriores cobradas hoy: <b>${formatoPeso(cobDeuda)}</b></div>`;
 
             if (remitosDelDia.length === 0) {
                 listDiv.innerHTML = '<p style="color:#94a3b8; font-size:13px;">Aún no cargaste remitos hoy.</p>';
                 return;
             }
-            listDiv.innerHTML = remitosDelDia.slice().reverse().map(r => `
+            listDiv.innerHTML = remitosDelDia.slice().reverse().map(r => {
+                let ab = Number(r.abonoDeuda) || 0;
+                let lineaAbono = ab > 0 ? `<div style="font-size:12px; color:#facc15; margin-top:2px;">💰 Cobro deuda anterior: <b>${formatoPeso(ab)}</b> (${r.medioAbonoDeuda})</div>` : '';
+                return `
                 <div class="prod-item" style="flex-direction:column; align-items:flex-start;">
                     <div style="display:flex; justify-content:space-between; width:100%;">
                         <b>${r.clienteNombre}</b>
-                        <b style="color:#4ade80;">${formatoPeso(r.total)}</b>
+                        <b style="color:#4ade80;">${Number(r.total) > 0 ? formatoPeso(r.total) : 'Solo Cobranza'}</b>
                     </div>
-                    <div class="prod-sub">${r.hora} hs • ${r.medioPago} • ${r.items.length} ítem(s)</div>
-                </div>`).join('');
+                    <div class="prod-sub">${r.hora} hs • ${r.medioPago} • ${(r.items || []).length} ítem(s)</div>
+                    ${lineaAbono}
+                    <button type="button" class="btn-sm btn-wsp" onclick="enviarRemitoWhatsApp('${r.idRemito}')" style="margin-top:8px; width:100%;">📲 Enviar por WhatsApp</button>
+                </div>`;
+            }).join('');
         }
 
         function cambiarSecApp(secId, btn) {
