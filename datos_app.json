@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T11:23:02.129Z",
+  "actualizado": "2026-12-17T12:20:21.073Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
@@ -53,13 +53,46 @@
       "pin": "0000"
     }
   ],
-  "clientes": [],
+  "clientes": [
+    {
+      "id": "CLI-1797509794497",
+      "nombre": "Raul Perez",
+      "tipo": "Minorista",
+      "tel": "1122334455",
+      "dir": "Ocampo 1235",
+      "saldo": 0
+    },
+    {
+      "id": "CLI-1797509858777",
+      "nombre": "Marcelo Lopez",
+      "tipo": "Mayorista 1",
+      "tel": "1178787890",
+      "dir": "San Martin 1234",
+      "saldo": 0
+    },
+    {
+      "id": "CLI-1797509907594",
+      "nombre": "Susana Garcia",
+      "tipo": "Mayorista 2",
+      "tel": "1134556790",
+      "dir": "Balcarce 1234",
+      "saldo": 0
+    }
+  ],
   "productos": [
     {
       "nombre": "Bolsa Camiseta 30 x 40",
       "categoria": "Bolsas Camiseta",
       "stock": 100,
       "vMin": 7400,
+      "vMay1": 6600,
+      "vMay2": 6100
+    },
+    {
+      "nombre": "Bolsa Camiseta 35 x 45",
+      "categoria": "Bolsas Camiseta",
+      "stock": 200,
+      "vMin": 7700,
       "vMay1": 6600,
       "vMay2": 6100
     },
