@@ -156,6 +156,227 @@
     </div>
 
     <script>
+        // =========================================================
+        // BLOQUE 4: LÓGICA DE DATOS, REMITOS Y SINCRONIZACIÓN GITHUB
+        // =========================================================
+        let cfgGh = JSON.parse(localStorage.getItem('APP_VEN_GH')) || { user: '', repo: 'catalogo', token: '' };
+        let datosSistema = null;
+        let vendedorActual = JSON.parse(localStorage.getItem('APP_VEN_SESION')) || null;
+        let carritoRemito = [];
+        let remitosDelDia = [];
+
+        function obtenerFechaHoy() {
+            let h = new Date();
+            return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatoPeso(val) {
+            return "$ " + Math.round(Number(val) || 0).toLocaleString("es-AR");
+        }
+
+        window.onload = function() {
+            document.getElementById('gh-user').value = cfgGh.user;
+            document.getElementById('gh-repo').value = cfgGh.repo;
+            document.getElementById('gh-token').value = cfgGh.token;
+            if (cfgGh.user && cfgGh.repo && cfgGh.token) {
+                cargarDatosDesdeGitHub(true);
+            }
+        };
+
+        async function cargarDatosDesdeGitHub(autoLogin = false) {
+            let user = document.getElementById('gh-user').value.trim();
+            let repo = document.getElementById('gh-repo').value.trim() || "catalogo";
+            let token = document.getElementById('gh-token').value.trim();
+            if (!user || !repo || !token) { alert("Completá Usuario, Repositorio y Token."); return; }
+
+            cfgGh = { user, repo, token };
+            localStorage.setItem('APP_VEN_GH', JSON.stringify(cfgGh));
+
+            let st = document.getElementById('login-status');
+            let btn = document.getElementById('btn-conectar');
+            btn.disabled = true; btn.innerText = "⏳ Descargando catálogo...";
+            st.style.color = "#38bdf8"; st.innerText = "Conectando...";
+
+            try {
+                let apiUrl = "https:" + "//" + "api." + "github" + ".com/repos/" + user + "/" + repo + "/contents/datos_app.json";
+                let res = await fetch(apiUrl, { headers: { "Authorization": `token ${token}`, "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
+                if (!res.ok) throw new Error("No se encontró datos_app.json (Sincronizá primero desde el Panel Principal)");
+                let fileJson = await res.json();
+                let decoded = decodeURIComponent(escape(atob(fileJson.content.replace(/\n/g, ''))));
+                datosSistema = JSON.parse(decoded);
+
+                document.getElementById('app-titulo').innerText = "🚚 " + (datosSistema.negocio || "App Vendedores");
+                let selV = document.getElementById('sel-vendedor');
+                selV.innerHTML = datosSistema.vendedores.map((v, idx) => `<option value="${idx}">${v.nombre}</option>`).join('');
+                document.getElementById('card-seleccion-vendedor').style.display = "block";
+                st.style.color = "#4ade80"; st.innerText = `✅ Catálogo actualizado (${datosSistema.productos.length} productos)`;
+
+                if (autoLogin && vendedorActual) {
+                    let vEnc = datosSistema.vendedores.find(x => x.id === vendedorActual.id);
+                    if (vEnc) { vendedorActual = vEnc; await entrarAlPanelVendedor(); }
+                }
+            } catch (e) {
+                st.style.color = "#f87171"; st.innerText = "❌ Error: " + e.message;
+            } finally {
+                btn.disabled = false; btn.innerText = "🔄 Conectar y Descargar Catálogo";
+            }
+        }
+
+        async function iniciarSesionVendedor() {
+            let idx = document.getElementById('sel-vendedor').value;
+            let pin = document.getElementById('pin-vendedor').value.trim();
+            let v = datosSistema.vendedores[idx];
+            if (!v || v.pin !== pin) { alert("PIN incorrecto."); return; }
+            vendedorActual = v;
+            localStorage.setItem('APP_VEN_SESION', JSON.stringify(v));
+            await entrarAlPanelVendedor();
+        }
+
+        async function entrarAlPanelVendedor() {
+            document.getElementById('pantalla-login').style.display = "none";
+            document.getElementById('pantalla-app').style.display = "block";
+            document.getElementById('btn-salir').style.display = "inline-block";
+            document.getElementById('app-vendedor-activo').innerText = "Vendedor: " + vendedorActual.nombre;
+            document.getElementById('fecha-hoy-lbl').innerText = obtenerFechaHoy();
+
+            await descargarMisRemitosDeHoy();
+            cargarSelectClientes();
+            renderListaProductosRemito();
+            renderSoloPrecios();
+            renderMisVentas();
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('APP_VEN_SESION');
+            vendedorActual = null;
+            location.reload();
+        }
+        async function descargarMisRemitosDeHoy() {
+            let archivo = `ventas_${vendedorActual.id}_${obtenerFechaHoy()}.json`;
+            let apiUrl = "https:" + "//" + "api." + "github" + ".com/repos/" + cfgGh.user + "/" + cfgGh.repo + "/contents/" + archivo;
+            try {
+                let res = await fetch(apiUrl, { headers: { "Authorization": `token ${cfgGh.token}`, "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
+                if (res.ok) {
+                    let fJson = await res.json();
+                    let decoded = decodeURIComponent(escape(atob(fJson.content.replace(/\n/g, ''))));
+                    remitosDelDia = JSON.parse(decoded);
+                    remitosDelDia.forEach(rem => {
+                        (rem.items || []).forEach(it => {
+                            let p = datosSistema.productos.find(x => x.nombre === it.nombre);
+                            if (p) p.stock = Math.max(0, p.stock - it.cant);
+                        });
+                    });
+                } else {
+                    remitosDelDia = [];
+                }
+            } catch (e) { remitosDelDia = []; }
+        }
+
+        function cargarSelectClientes() {
+            let sel = document.getElementById('rem-cliente');
+            let valorPrevio = sel.value;
+            let filtro = (document.getElementById('buscar-cli-rem')?.value || "").toLowerCase().trim();
+            let lista = datosSistema.clientes || [];
+
+            let filtradosOrdenados = lista
+                .map((c, idx) => ({ c, idx }))
+                .filter(item => !filtro || (item.c.nombre + " " + (item.c.dir || "")).toLowerCase().includes(filtro))
+                .sort((a, b) => a.c.nombre.localeCompare(b.c.nombre, 'es', { sensitivity: 'base' }));
+
+            let opts = "";
+            if (!filtro || "consumidor final".includes(filtro)) {
+                opts += `<option value="CONSUMIDOR_FINAL">Consumidor Final (Minorista)</option>`;
+            }
+
+            opts += filtradosOrdenados.map(item => {
+                let dirTxt = item.c.dir ? ` - ${item.c.dir}` : "";
+                return `<option value="${item.idx}">${item.c.nombre} [${item.c.tipo}]${dirTxt}</option>`;
+            }).join('');
+
+            if (!opts) {
+                opts = `<option value="CONSUMIDOR_FINAL">Sin coincidencias (Consumidor Final)</option>`;
+            }
+
+            sel.innerHTML = opts;
+
+            if (filtro && filtradosOrdenados.length > 0) {
+                sel.value = String(filtradosOrdenados[0].idx);
+            } else if (valorPrevio && Array.from(sel.options).some(o => o.value === valorPrevio)) {
+                sel.value = valorPrevio;
+            }
+
+            alCambiarCliente();
+        }
+
+        function obtenerClienteSeleccionado() {
+            let val = document.getElementById('rem-cliente').value;
+            if (val === "CONSUMIDOR_FINAL") return { nombre: "Consumidor Final", tipo: "Minorista", saldo: 0, tel: "" };
+            return datosSistema.clientes[parseInt(val)];
+        }
+
+        function obtenerSaldoActualCliente(cli) {
+            let saldoBase = Number(cli.saldo) || 0;
+            if (cli.nombre === "Consumidor Final") return 0;
+            remitosDelDia.forEach(r => {
+                if (r.clienteNombre.toLowerCase() === cli.nombre.toLowerCase()) {
+                    if (r.medioPago === "Cuenta Corriente") saldoBase += (Number(r.total) || 0);
+                    if (Number(r.abonoDeuda) > 0) saldoBase = Math.max(0, saldoBase - Number(r.abonoDeuda));
+                }
+            });
+            return saldoBase;
+        }
+
+        function alCambiarCliente() {
+            let cli = obtenerClienteSeleccionado();
+            let badge = document.getElementById('rem-badge-tipo');
+            badge.innerText = "Lista: " + cli.tipo;
+            badge.className = "badge " + (cli.tipo === "Mayorista 2" ? "b-may2" : (cli.tipo === "Mayorista 1" ? "b-may1" : "b-min"));
+
+            let saldoActual = obtenerSaldoActualCliente(cli);
+            let deudaDiv = document.getElementById('rem-deuda-info');
+            let boxDeuda = document.getElementById('box-cobro-deuda');
+            let inputAbono = document.getElementById('rem-abono-deuda');
+
+            if (inputAbono) inputAbono.value = "";
+
+            if (cli.nombre !== "Consumidor Final" && saldoActual > 0) {
+                deudaDiv.innerText = `⚠️ Saldo deudor anterior: ${formatoPeso(saldoActual)}`;
+                boxDeuda.style.display = "block";
+                document.getElementById('lbl-saldo-disponible-abono').innerText = `Deuda pendiente: ${formatoPeso(saldoActual)}. Ingresá cuánto entrega hoy (no se suma a la venta del momento).`;
+            } else if (cli.nombre !== "Consumidor Final") {
+                deudaDiv.innerText = "";
+                boxDeuda.style.display = "block";
+                document.getElementById('lbl-saldo-disponible-abono').innerText = `Cliente sin deuda registrada (Podés cargar entrega a cuenta por separado si corresponde).`;
+            } else {
+                deudaDiv.innerText = "";
+                boxDeuda.style.display = "none";
+            }
+
+            carritoRemito.forEach(it => {
+                let prod = datosSistema.productos.find(p => p.nombre === it.nombre);
+                if (prod) it.precioUnit = obtenerPrecioSegunTipo(prod, cli.tipo);
+            });
+            renderListaProductosRemito();
+            renderCarritoRemito();
+            actualizarResumenTotalEfectivo();
+        }
+
+        function actualizarResumenTotalEfectivo() {
+            let divRes = document.getElementById('resumen-fisico-cobrar');
+            if (!divRes) return;
+            let totalVenta = carritoRemito.reduce((acc, it) => acc + (it.cant * it.precioUnit), 0);
+            let medioVenta = document.getElementById('rem-medio-pago').value;
+            let abono = Math.max(0, Number(document.getElementById('rem-abono-deuda')?.value) || 0);
+
+            if (abono > 0) {
+                let cobroVentaHoy = (medioVenta === "Cuenta Corriente") ? 0 : totalVenta;
+                let totalRecibido = cobroVentaHoy + abono;
+                divRes.innerText = `💵 Total dinero a recibir en mano/cuenta hoy: ${formatoPeso(totalRecibido)} (Compra: ${formatoPeso(cobroVentaHoy)} + Deuda: ${formatoPeso(abono)})`;
+            } else {
+                divRes.innerText = "";
+            }
+        }
+
         function nuevoClienteRapido() {
             let viejo = document.getElementById('modal-nuevo-cli-app');
             if (viejo) viejo.remove();
