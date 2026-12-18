@@ -56,5 +56,34 @@
         "precioUnit": 8500
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797552646421",
+    "fecha": "2026-12-17",
+    "hora": "09:10 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Marcelo Lopez",
+    "clienteTipo": "Mayorista 1",
+    "clienteTel": "1178787890",
+    "clienteDir": "San Martin 1234",
+    "medioPago": "Cuenta Corriente",
+    "total": 185000,
+    "abonoDeuda": 0,
+    "medioAbonoDeuda": "",
+    "saldoAnterior": 0,
+    "saldoNuevo": 185000,
+    "items": [
+      {
+        "nombre": "Bolsa de Arranque 20 x 30",
+        "cant": 10,
+        "precioUnit": 5500
+      },
+      {
+        "nombre": "Bolsa de Arranque 40 x 50",
+        "cant": 20,
+        "precioUnit": 6500
+      }
+    ]
   }
 ]
