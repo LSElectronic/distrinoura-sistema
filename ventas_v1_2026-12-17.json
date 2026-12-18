@@ -134,5 +134,24 @@
     "saldoNuevo": 110000,
     "observacion": "paga solo 75000 el miercoles paga el resto",
     "items": []
+  },
+  {
+    "idRemito": "V1-1797555181265",
+    "fecha": "2026-12-17",
+    "hora": "09:53 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Marcelo Lopez",
+    "clienteTipo": "Mayorista 1",
+    "clienteTel": "1178787890",
+    "clienteDir": "San Martin 1234",
+    "medioPago": "Cobro Deuda",
+    "total": 0,
+    "abonoDeuda": 55000,
+    "medioAbonoDeuda": "Efectivo",
+    "saldoAnterior": 110000,
+    "saldoNuevo": 55000,
+    "observacion": "",
+    "items": []
   }
 ]
