@@ -115,5 +115,24 @@
         "precioUnit": 7200
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797554387941",
+    "fecha": "2026-12-17",
+    "hora": "09:39 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Marcelo Lopez",
+    "clienteTipo": "Mayorista 1",
+    "clienteTel": "1178787890",
+    "clienteDir": "San Martin 1234",
+    "medioPago": "Cobro Deuda",
+    "total": 0,
+    "abonoDeuda": 75000,
+    "medioAbonoDeuda": "Efectivo",
+    "saldoAnterior": 185000,
+    "saldoNuevo": 110000,
+    "observacion": "paga solo 75000 el miercoles paga el resto",
+    "items": []
   }
 ]
