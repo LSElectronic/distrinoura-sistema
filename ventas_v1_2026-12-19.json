@@ -1,0 +1,26 @@
+[
+  {
+    "idRemito": "V1-1797682308537",
+    "fecha": "2026-12-19",
+    "hora": "09:11 a. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Marcelo Lopez",
+    "clienteTipo": "Mayorista 1",
+    "clienteTel": "1178787890",
+    "clienteDir": "San Martin 1234",
+    "medioPago": "Efectivo",
+    "total": 6600,
+    "abonoDeuda": 0,
+    "medioAbonoDeuda": "",
+    "saldoAnterior": 55000,
+    "saldoNuevo": 55000,
+    "items": [
+      {
+        "nombre": "Bolsa Camiseta 30 x 40",
+        "cant": 1,
+        "precioUnit": 6600
+      }
+    ]
+  }
+]
