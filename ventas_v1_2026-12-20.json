@@ -35,5 +35,37 @@
         "precioUnit": 6200
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797776824187",
+    "fecha": "2026-12-20",
+    "hora": "11:27 a. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Susana Garcia",
+    "clienteTipo": "Minorista",
+    "clienteTel": "1134556790",
+    "clienteDir": "Balcarce 1234",
+    "medioPago": "Efectivo",
+    "subtotal": 8500,
+    "descuentoPromoNombre": "Pago Efectivo 10% OFF",
+    "descuentoPromoPorc": 10,
+    "descuentoPromoMonto": 850,
+    "descuentoClientePorc": 0,
+    "descuentoClienteMonto": 0,
+    "descuentoTotal": 850,
+    "total": 7650,
+    "abonoDeuda": 0,
+    "medioAbonoDeuda": "",
+    "saldoAnterior": 0,
+    "saldoNuevo": 0,
+    "observacion": "",
+    "items": [
+      {
+        "nombre": "Bolsa Camiseta 40 x 50",
+        "cant": 1,
+        "precioUnit": 8500
+      }
+    ]
   }
 ]
