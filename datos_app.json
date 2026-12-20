@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20T01:50:40.267Z",
+  "actualizado": "2026-12-20T14:51:47.668Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
@@ -130,7 +130,7 @@
     {
       "nombre": "Bolsa Camiseta 30 x 40",
       "categoria": "Bolsas Camiseta",
-      "stock": 6,
+      "stock": 4,
       "vMin": 7500,
       "vMay1": 6800,
       "vMay2": 6300
@@ -146,7 +146,7 @@
     {
       "nombre": "Bolsa Camiseta 40 x 50",
       "categoria": "Bolsas Camiseta",
-      "stock": 188,
+      "stock": 187,
       "vMin": 8500,
       "vMay1": 7300,
       "vMay2": 6800
@@ -154,7 +154,7 @@
     {
       "nombre": "Bolsa de Arranque 20 x 30",
       "categoria": "Bolsas de Arranque",
-      "stock": 189,
+      "stock": 188,
       "vMin": 6200,
       "vMay1": 5500,
       "vMay2": 5100
