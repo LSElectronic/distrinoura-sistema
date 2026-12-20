@@ -163,5 +163,44 @@
         "precioUnit": 7500
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797780658245",
+    "fecha": "2026-12-20",
+    "hora": "12:30 p. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Raul Perez",
+    "clienteTipo": "Minorista",
+    "clienteTel": "1122334455",
+    "clienteDir": "Ocampo 1235",
+    "medioPago": "Efectivo",
+    "subtotal": 14100,
+    "descuentoPromoNombre": "Pago Efectivo 10% OFF",
+    "descuentoPromoPorc": 10,
+    "descuentoPromoMonto": 1410,
+    "descuentoClientePorc": 5,
+    "descuentoClienteMonto": 635,
+    "descuentoTotal": 2045,
+    "total": 12055,
+    "dineroRecibido": 12500,
+    "creditoFavorGenerado": 445,
+    "abonoDeuda": 0,
+    "medioAbonoDeuda": "",
+    "saldoAnterior": 0,
+    "saldoNuevo": -445,
+    "observacion": "",
+    "items": [
+      {
+        "nombre": "Bolsa Camiseta 35 x 45",
+        "cant": 1,
+        "precioUnit": 7900
+      },
+      {
+        "nombre": "Bolsa de Arranque 20 x 30",
+        "cant": 1,
+        "precioUnit": 6200
+      }
+    ]
   }
 ]
