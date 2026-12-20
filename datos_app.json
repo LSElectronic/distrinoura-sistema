@@ -1,56 +1,66 @@
 {
-  "actualizado": "2026-12-20T01:45:24.339Z",
+  "actualizado": "2026-12-20T01:50:40.267Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
       "id": "v1",
       "nombre": "Chiky",
-      "pin": "1111"
+      "pin": "1111",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v2",
       "nombre": "Ema",
-      "pin": "2222"
+      "pin": "2222",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v3",
       "nombre": "Seba",
-      "pin": "3333"
+      "pin": "3333",
+      "puedeEditarPrecio": true
     },
     {
       "id": "v4",
       "nombre": "Mika",
-      "pin": "4444"
+      "pin": "4444",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v5",
       "nombre": "Fer C",
-      "pin": "5555"
+      "pin": "5555",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v6",
       "nombre": "Vendedor 6",
-      "pin": "6666"
+      "pin": "6666",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v7",
       "nombre": "Vendedor 7",
-      "pin": "7777"
+      "pin": "7777",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v8",
       "nombre": "Vendedor 8",
-      "pin": "8888"
+      "pin": "8888",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v9",
       "nombre": "Vendedor 9",
-      "pin": "9999"
+      "pin": "9999",
+      "puedeEditarPrecio": false
     },
     {
       "id": "v10",
       "nombre": "Vendedor 10",
-      "pin": "0000"
+      "pin": "0000",
+      "puedeEditarPrecio": false
     }
   ],
   "promociones": [
