@@ -67,5 +67,37 @@
         "precioUnit": 8500
       }
     ]
+  },
+  {
+    "idRemito": "V1-1797778246607",
+    "fecha": "2026-12-20",
+    "hora": "11:50 a. m.",
+    "vendedorId": "v1",
+    "vendedorNombre": "Chiky",
+    "clienteNombre": "Raul Perez",
+    "clienteTipo": "Minorista",
+    "clienteTel": "1122334455",
+    "clienteDir": "Ocampo 1235",
+    "medioPago": "Efectivo",
+    "subtotal": 7500,
+    "descuentoPromoNombre": "Pago Efectivo 10% OFF",
+    "descuentoPromoPorc": 10,
+    "descuentoPromoMonto": 750,
+    "descuentoClientePorc": 5,
+    "descuentoClienteMonto": 338,
+    "descuentoTotal": 1088,
+    "total": 6412,
+    "abonoDeuda": 0,
+    "medioAbonoDeuda": "",
+    "saldoAnterior": 0,
+    "saldoNuevo": 0,
+    "observacion": "",
+    "items": [
+      {
+        "nombre": "Bolsa Camiseta 30 x 40",
+        "cant": 1,
+        "precioUnit": 7500
+      }
+    ]
   }
 ]
