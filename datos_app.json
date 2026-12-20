@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20T15:43:16.048Z",
+  "actualizado": "2026-12-20T17:10:44.624Z",
   "negocio": "DistriNoura",
   "vendedores": [
     {
@@ -86,7 +86,7 @@
       "tipo": "Minorista",
       "tel": "1122334455",
       "dir": "Ocampo 1235",
-      "saldo": -445,
+      "saldo": -33,
       "descExtra": 5
     },
     {
@@ -130,7 +130,7 @@
     {
       "nombre": "Bolsa Camiseta 30 x 40",
       "categoria": "Bolsas Camiseta",
-      "stock": 2,
+      "stock": 1,
       "vMin": 7500,
       "vMay1": 6800,
       "vMay2": 6300
